@@ -8,3 +8,58 @@
 export interface HealthStatus {
   status: string;
 }
+
+export type WidgetType = (typeof WidgetType)[keyof typeof WidgetType];
+
+export const WidgetType = {
+  stats: "stats",
+  chart: "chart",
+  calendar: "calendar",
+  weather: "weather",
+  notes: "notes",
+  activity: "activity",
+  clock: "clock",
+} as const;
+
+export interface Widget {
+  id: number;
+  type: WidgetType;
+  title: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+}
+
+export type CreateWidgetType =
+  (typeof CreateWidgetType)[keyof typeof CreateWidgetType];
+
+export const CreateWidgetType = {
+  stats: "stats",
+  chart: "chart",
+  calendar: "calendar",
+  weather: "weather",
+  notes: "notes",
+  activity: "activity",
+  clock: "clock",
+} as const;
+
+export interface CreateWidget {
+  type: CreateWidgetType;
+  title: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+}
+
+export interface UpdateWidget {
+  title?: string;
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  color?: string;
+}

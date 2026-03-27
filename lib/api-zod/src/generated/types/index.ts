@@ -6,4 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./createWidget";
+export * from "./createWidgetType";
 export * from "./healthStatus";
+export * from "./updateWidget";
+export * from "./widget";
+export * from "./widgetType";

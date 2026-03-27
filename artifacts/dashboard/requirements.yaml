@@ -1,0 +1,16 @@
+packages:
+  "@dnd-kit/core": "Core library for drag and drop functionality"
+  "@dnd-kit/utilities": "Utilities for dnd-kit"
+  "@dnd-kit/modifiers": "Modifiers for restricting drag movement"
+  "framer-motion": "For smooth widget entry animations and micro-interactions"
+  "recharts": "For rendering beautiful chart widgets"
+  "date-fns": "For formatting dates in calendar and activity widgets"
+  "clsx": "For conditional class merging"
+  "tailwind-merge": "For merging tailwind classes without conflicts"
+
+images: []
+
+notes:
+  - "Using free-form drag and drop with absolute positioning based on widget x/y coordinates."
+  - "Widget coordinates are updated in the backend on drag end."
+  - "Theme state (dark/light) is managed via a Context provider and applied to the html element."

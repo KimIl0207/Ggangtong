@@ -1,6 +1,5 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
   description: API specification
@@ -10,6 +9,10 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: widgets
+    description: Widget operations
+  - name: auth
+    description: Auth operations
 paths:
   /healthz:
     get:
@@ -24,6 +27,74 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /widgets:
+    get:
+      operationId: getWidgets
+      tags: [widgets]
+      summary: Get all widgets
+      responses:
+        "200":
+          description: List of widgets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Widget"
+    post:
+      operationId: createWidget
+      tags: [widgets]
+      summary: Create a widget
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWidget"
+      responses:
+        "201":
+          description: Widget created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Widget"
+  /widgets/{id}:
+    put:
+      operationId: updateWidget
+      tags: [widgets]
+      summary: Update widget position and size
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateWidget"
+      responses:
+        "200":
+          description: Widget updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Widget"
+    delete:
+      operationId: deleteWidget
+      tags: [widgets]
+      summary: Delete a widget
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Widget deleted
 components:
   schemas:
     HealthStatus:
@@ -33,4 +104,73 @@ components:
           type: string
       required:
         - status
-
+    Widget:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [stats, chart, calendar, weather, notes, activity, clock]
+        title:
+          type: string
+        x:
+          type: number
+        y:
+          type: number
+        w:
+          type: number
+        h:
+          type: number
+        color:
+          type: string
+      required:
+        - id
+        - type
+        - title
+        - x
+        - y
+        - w
+        - h
+        - color
+    CreateWidget:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [stats, chart, calendar, weather, notes, activity, clock]
+        title:
+          type: string
+        x:
+          type: number
+        y:
+          type: number
+        w:
+          type: number
+        h:
+          type: number
+        color:
+          type: string
+      required:
+        - type
+        - title
+        - x
+        - y
+        - w
+        - h
+        - color
+    UpdateWidget:
+      type: object
+      properties:
+        title:
+          type: string
+        x:
+          type: number
+        y:
+          type: number
+        w:
+          type: number
+        h:
+          type: number
+        color:
+          type: string

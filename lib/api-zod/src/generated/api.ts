@@ -14,3 +14,89 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Get all widgets
+ */
+export const GetWidgetsResponseItem = zod.object({
+  id: zod.number(),
+  type: zod.enum([
+    "stats",
+    "chart",
+    "calendar",
+    "weather",
+    "notes",
+    "activity",
+    "clock",
+  ]),
+  title: zod.string(),
+  x: zod.number(),
+  y: zod.number(),
+  w: zod.number(),
+  h: zod.number(),
+  color: zod.string(),
+});
+export const GetWidgetsResponse = zod.array(GetWidgetsResponseItem);
+
+/**
+ * @summary Create a widget
+ */
+export const CreateWidgetBody = zod.object({
+  type: zod.enum([
+    "stats",
+    "chart",
+    "calendar",
+    "weather",
+    "notes",
+    "activity",
+    "clock",
+  ]),
+  title: zod.string(),
+  x: zod.number(),
+  y: zod.number(),
+  w: zod.number(),
+  h: zod.number(),
+  color: zod.string(),
+});
+
+/**
+ * @summary Update widget position and size
+ */
+export const UpdateWidgetParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateWidgetBody = zod.object({
+  title: zod.string().optional(),
+  x: zod.number().optional(),
+  y: zod.number().optional(),
+  w: zod.number().optional(),
+  h: zod.number().optional(),
+  color: zod.string().optional(),
+});
+
+export const UpdateWidgetResponse = zod.object({
+  id: zod.number(),
+  type: zod.enum([
+    "stats",
+    "chart",
+    "calendar",
+    "weather",
+    "notes",
+    "activity",
+    "clock",
+  ]),
+  title: zod.string(),
+  x: zod.number(),
+  y: zod.number(),
+  w: zod.number(),
+  h: zod.number(),
+  color: zod.string(),
+});
+
+/**
+ * @summary Delete a widget
+ */
+export const DeleteWidgetParams = zod.object({
+  id: zod.coerce.number(),
+});

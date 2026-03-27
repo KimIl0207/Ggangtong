@@ -5,18 +5,26 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  CreateWidget,
+  HealthStatus,
+  UpdateWidget,
+  Widget,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -99,3 +107,333 @@ export function useHealthCheck<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Get all widgets
+ */
+export const getGetWidgetsUrl = () => {
+  return `/api/widgets`;
+};
+
+export const getWidgets = async (options?: RequestInit): Promise<Widget[]> => {
+  return customFetch<Widget[]>(getGetWidgetsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetWidgetsQueryKey = () => {
+  return [`/api/widgets`] as const;
+};
+
+export const getGetWidgetsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWidgets>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getWidgets>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetWidgetsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWidgets>>> = ({
+    signal,
+  }) => getWidgets({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWidgets>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWidgetsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWidgets>>
+>;
+export type GetWidgetsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get all widgets
+ */
+
+export function useGetWidgets<
+  TData = Awaited<ReturnType<typeof getWidgets>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getWidgets>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWidgetsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a widget
+ */
+export const getCreateWidgetUrl = () => {
+  return `/api/widgets`;
+};
+
+export const createWidget = async (
+  createWidget: CreateWidget,
+  options?: RequestInit,
+): Promise<Widget> => {
+  return customFetch<Widget>(getCreateWidgetUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createWidget),
+  });
+};
+
+export const getCreateWidgetMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWidget>>,
+    TError,
+    { data: BodyType<CreateWidget> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createWidget>>,
+  TError,
+  { data: BodyType<CreateWidget> },
+  TContext
+> => {
+  const mutationKey = ["createWidget"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createWidget>>,
+    { data: BodyType<CreateWidget> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createWidget(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateWidgetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createWidget>>
+>;
+export type CreateWidgetMutationBody = BodyType<CreateWidget>;
+export type CreateWidgetMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a widget
+ */
+export const useCreateWidget = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createWidget>>,
+    TError,
+    { data: BodyType<CreateWidget> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createWidget>>,
+  TError,
+  { data: BodyType<CreateWidget> },
+  TContext
+> => {
+  return useMutation(getCreateWidgetMutationOptions(options));
+};
+
+/**
+ * @summary Update widget position and size
+ */
+export const getUpdateWidgetUrl = (id: number) => {
+  return `/api/widgets/${id}`;
+};
+
+export const updateWidget = async (
+  id: number,
+  updateWidget: UpdateWidget,
+  options?: RequestInit,
+): Promise<Widget> => {
+  return customFetch<Widget>(getUpdateWidgetUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateWidget),
+  });
+};
+
+export const getUpdateWidgetMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateWidget>>,
+    TError,
+    { id: number; data: BodyType<UpdateWidget> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateWidget>>,
+  TError,
+  { id: number; data: BodyType<UpdateWidget> },
+  TContext
+> => {
+  const mutationKey = ["updateWidget"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateWidget>>,
+    { id: number; data: BodyType<UpdateWidget> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateWidget(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateWidgetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateWidget>>
+>;
+export type UpdateWidgetMutationBody = BodyType<UpdateWidget>;
+export type UpdateWidgetMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update widget position and size
+ */
+export const useUpdateWidget = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateWidget>>,
+    TError,
+    { id: number; data: BodyType<UpdateWidget> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateWidget>>,
+  TError,
+  { id: number; data: BodyType<UpdateWidget> },
+  TContext
+> => {
+  return useMutation(getUpdateWidgetMutationOptions(options));
+};
+
+/**
+ * @summary Delete a widget
+ */
+export const getDeleteWidgetUrl = (id: number) => {
+  return `/api/widgets/${id}`;
+};
+
+export const deleteWidget = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteWidgetUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteWidgetMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteWidget>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteWidget>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteWidget"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteWidget>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteWidget(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteWidgetMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteWidget>>
+>;
+
+export type DeleteWidgetMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a widget
+ */
+export const useDeleteWidget = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteWidget>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteWidget>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteWidgetMutationOptions(options));
+};
